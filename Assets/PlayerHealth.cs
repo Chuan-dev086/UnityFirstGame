@@ -50,6 +50,18 @@ public class PlayerHealth : MonoBehaviour
         // Subtract the damage from the player's current health.
         currentHealth -= damageAmount;
 
+        // Check whether a CameraShake object exists.
+        // CameraShake.Instance is a shared reference to the CameraShake script.
+        // The null check prevents an error if no CameraShake exists in the scene.
+        if (CameraShake.Instance != null)
+        {
+            // Play the camera shake effect.
+            // The two values are passed to your CameraShake script.
+            // Their exact meaning depends on how Shake() is written,
+            // but they usually represent duration and strength.
+            CameraShake.Instance.Shake(0.2f, 0.3f);
+        }
+
         // Print the remaining health to the Unity Console.
         // This is useful for testing and debugging.
         Debug.Log("Player hit ! HP:" + currentHealth);

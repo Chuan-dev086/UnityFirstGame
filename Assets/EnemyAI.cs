@@ -1,12 +1,12 @@
+using System.Collections; // Required for IEnumerator and coroutines.
 using UnityEngine;
-using UnityEngine.UIElements;
 
 // This script controls a simple 2D enemy that:
 // 1. Finds the player when the game starts
 // 2. Moves toward the player
-// 3. Stops when it gets close
-// 4. Attacks the player when close enough
-// 5. Takes damage and dies when its health reaches zero
+// 3. Stops and attacks when close enough
+// 4. Gets knocked back and flashes red when damaged
+// 5. Dies when its health reaches zero
 public class EnemyAI : MonoBehaviour
 {
     [Header("Emeny Setting")]
@@ -27,64 +27,88 @@ public class EnemyAI : MonoBehaviour
     public float attackCooldown = 1f;
 
     // The next time the enemy is allowed to attack.
-    // The enemy can attack again only when Time.time reaches this value.
     private float nextAttackTime = 0f;
 
-    // A reference to the player's Transform, used to know where the player is.
+    // A reference to the player's Transform.
     private Transform player;
 
     // A reference to the player's health script.
-    // The enemy uses this to damage the player when it is close enough.
     private PlayerHealth playerHealth;
 
-    // The Rigidbody2D lets us move the enemy using Unity's physics system.
+    // The Rigidbody2D used for movement.
     private Rigidbody2D rb;
 
-    // Start() runs once before the first frame update.
+    // Used to change the enemy's color when it is hit.
+    private SpriteRenderer spriteRenderer;
+
+    // The enemy's normal color, saved so it can be restored after flashing.
+    private Color originalColor;
+
+    // How much longer the enemy should be knocked back.
+    // When this is greater than 0, normal movement is temporarily disabled.
+    private float knockbackTimer = 0f;
+
+    // The direction the enemy is pushed when it gets hit.
+    private Vector2 knockbackDir;
+
     void Start()
     {
         // Get the Rigidbody2D component attached to this enemy.
         rb = GetComponent<Rigidbody2D>();
 
-        // Find the GameObject that has the "Player" tag.
+        // Get the SpriteRenderer so we can change the enemy's color.
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        // Save the enemy's original color before any flashing happens.
+        originalColor = spriteRenderer.color;
+
+        // Find the player in the scene.
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
 
-        // If a player object was found, save its Transform and PlayerHealth component.
         if (playerObj != null)
         {
-            // Store the player's position so the enemy knows where to move.
+            // Save the player's position.
             player = playerObj.transform;
 
-            // Get the PlayerHealth script from the player.
-            // This lets the enemy call TakeDamage() on the player later.
+            // Get the player's health script so the enemy can damage the player.
             playerHealth = playerObj.GetComponent<PlayerHealth>();
         }
     }
 
-    // FixedUpdate() runs at a fixed rate and is used for physics movement.
     void FixedUpdate()
     {
-        // Only move or attack if we successfully found the player.
+        // If the enemy is currently being knocked back...
+        if (knockbackTimer > 0)
+        {
+            // Reduce the remaining knockback time.
+            knockbackTimer -= Time.fixedDeltaTime;
+
+            // Push the enemy in the knockback direction at a fixed speed.
+            rb.linearVelocity = knockbackDir * 5f;
+
+            // Skip normal movement and attacking while knocked back.
+            return;
+        }
+
+        // Only move or attack if the player was found.
         if (player != null)
         {
-            // Calculate how far the enemy is from the player.
+            // Calculate the distance between the enemy and the player.
             float distanceToPlayer = Vector2.Distance(transform.position, player.position);
 
-            // If the player is farther away than the stop distance,
-            // the enemy should move toward the player.
+            // If the player is farther than the stop distance, move toward the player.
             if (distanceToPlayer > stopDistance)
             {
-                // Find the direction from the enemy to the player.
-                // normalized makes the direction vector have a length of 1.
+                // Get the direction from the enemy to the player.
                 Vector2 direction = (player.position - transform.position).normalized;
 
-                // Move the enemy toward the player at the set speed.
+                // Move toward the player.
                 rb.linearVelocity = direction * moveSpeed;
 
                 // Calculate the angle needed to face the player.
                 float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-                // Rotate the enemy so it faces the direction it is moving.
+                // Rotate the enemy to face the player.
                 transform.rotation = Quaternion.Euler(0, 0, angle);
             }
             else
@@ -92,43 +116,62 @@ public class EnemyAI : MonoBehaviour
                 // The enemy is close enough, so stop moving.
                 rb.linearVelocity = Vector2.zero;
 
-                // Attack only if:
-                // 1. Enough time has passed since the last attack.
-                // 2. The player has a PlayerHealth component.
+                // Attack if the cooldown has finished and the player has health.
                 if (Time.time >= nextAttackTime && playerHealth != null)
                 {
                     // Damage the player.
                     playerHealth.TakeDamage(attackDamage);
 
-                    // Set the next time the enemy is allowed to attack.
-                    // For example, if attackCooldown is 1 second,
-                    // the enemy cannot attack again for 1 second.
+                    // Set when the enemy can attack again.
                     nextAttackTime = Time.time + attackCooldown;
                 }
             }
         }
     }
 
-    // This method can be called by another script to damage the enemy.
-    public void TakeDamage(float damage)
+    // This method is called when the enemy takes damage.
+    // hitDirection is the direction the bullet was traveling.
+    public void TakeDamage(float damage, Vector2 hitDirection)
     {
-        // Reduce the enemy's health by the amount of damage received.
+        // Reduce the enemy's health.
         health -= damage;
 
-        // Print the remaining health to the Unity Console for debugging.
+        // Save the direction the enemy should be pushed.
+        knockbackDir = hitDirection;
+
+        // Start a short knockback effect that lasts 0.15 seconds.
+        knockbackTimer = 0.15f;
+
+        // Start the red flash effect.
+        StartCoroutine(FlashRed());
+
+        // Print the remaining health for debugging.
         Debug.Log("Enemy took damage! Remaining HP:" + health);
 
-        // If health is zero or below, the enemy should die.
+        // If health is zero or below, the enemy dies.
         if (health <= 0)
         {
             Die();
         }
     }
 
+    // This coroutine makes the enemy flash red briefly when hit.
+    IEnumerator FlashRed()
+    {
+        // Change the enemy's color to red.
+        spriteRenderer.color = Color.red;
+
+        // Wait for 0.1 seconds.
+        yield return new WaitForSeconds(0.1f);
+
+        // Restore the enemy's original color.
+        spriteRenderer.color = originalColor;
+    }
+
     // This method handles the enemy's death.
     void Die()
     {
-        // Print a message to the Console for debugging.
+        // Print a message for debugging.
         Debug.Log("Enemy Die!");
 
         // Remove the enemy from the scene.

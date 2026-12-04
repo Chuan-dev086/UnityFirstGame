@@ -39,7 +39,12 @@ public class Bullet : MonoBehaviour
             // If the enemy has an EnemyAI script, deal 1 damage to it.
             if (enemy != null)
             {
-                enemy.TakeDamage(1);
+                // Get the direction the bullet is traveling.
+                // This is used to push the enemy backward when it is hit.
+                Vector2 bulletDirection = transform.right;
+
+                // Damage the enemy and pass the bullet direction for knockback.
+                enemy.TakeDamage(1, bulletDirection);
             }
         }
 
