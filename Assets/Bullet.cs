@@ -18,7 +18,15 @@ public class Bullet : MonoBehaviour
     {
         if (other.CompareTag("Player"))
             return;
-        Debug.Log("Bullet hit!" + other.name);
+
+        if (other.CompareTag("Enemy"))
+        {
+            EnemyAI enemy = other.GetComponent<EnemyAI>();
+            if (enemy != null)
+            {
+                enemy.TakeDamage(1);
+            }
+        }
         Destroy(gameObject);
     }
 }
