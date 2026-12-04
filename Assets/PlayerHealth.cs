@@ -1,4 +1,6 @@
+using TMPro; // Required for using TextMeshPro component
 using UnityEngine;
+using UnityEngine.UI; // Required for using the Slider component.
 
 // This script keeps track of the player's health.
 // Other scripts can call TakeDamage() to hurt the player.
@@ -12,11 +14,33 @@ public class PlayerHealth : MonoBehaviour
     // This is private so other scripts cannot change it directly.
     private float currentHealth;
 
-    // Start() runs once when the game starts.
+    [Header("UI References")]
+    // This stores the UI Slider that displays the player's health.
+    // You can assign it in the Unity Inspector.
+    public Slider healthBar;
+
+    // This stores the TextMeshPro text that displays the player's health as numbers.
+    // Example: "100/100"
+    public TextMeshProUGUI healthText;
+
+    // Start() runs once before the first frame update.
     void Start()
     {
         // At the beginning, the player has full health.
         currentHealth = maxHealth;
+
+        // Only update the health bar if one has been assigned in the Inspector.
+        if (healthBar != null)
+        {
+            // Set the slider's maximum value to match the player's maximum health.
+            healthBar.maxValue = maxHealth;
+
+            // Set the slider's starting value to the player's current health.
+            healthBar.value = currentHealth;
+        }
+
+        // Update both the health bar and the health text at the start.
+        UpdateHealthUI();
     }
 
     // This method is public, so other scripts can call it.
@@ -30,10 +54,35 @@ public class PlayerHealth : MonoBehaviour
         // This is useful for testing and debugging.
         Debug.Log("Player hit ! HP:" + currentHealth);
 
+        // Update both the health bar and the health text
+        // so they show the new health value.
+        UpdateHealthUI();
+
         // If health reaches zero or below, the player dies.
         if (currentHealth <= 0)
         {
             Die();
+        }
+    }
+
+    // This method updates all health-related UI elements.
+    // It updates the slider and the number text together.
+    void UpdateHealthUI()
+    {
+        // If a health bar exists, set its value to the current health.
+        if (healthBar != null)
+        {
+            healthBar.value = currentHealth;
+        }
+
+        // If health text exists, display the current health and maximum health.
+        if (healthText != null)
+        {
+            // Mathf.CeilToInt rounds the health up to a whole number.
+            // Example: 89.2 becomes 90.
+            // ToString() converts the number into text so it can be displayed.
+            healthText.text =
+                Mathf.CeilToInt(currentHealth).ToString() + "/" + maxHealth.ToString();
         }
     }
 
