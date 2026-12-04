@@ -5,18 +5,20 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     // this will show a title in Unity Inspector easy to manage variable
-    [Header("Movement Setting")]
     /*define the player's movement speed
-    public can let other Class or Unity Inspector to visit
-    float means decimal data type
-    moveSpeed is a variable name
-    5f is the default movement speed
-    */
+public can let other Class or Unity Inspector to visit
+float means decimal data type
+moveSpeed is a variable name
+5f is the default movement speed
+*/
+    [Header("Movement Setting")]
     public float moveSpeed = 5f;
 
-    //store the Rigidbody2D inside player
-    // Rigidbody2D is the physical body of player
-    private Rigidbody2D rb;
+    [Header("Shooting Setting")]
+    public GameObject bulletPrefab; // Reference to the bullet prefab
+    public Transform gunPoint; // use to define the position of bullet generated
+
+    private Rigidbody2D rb; //store the Rigidbody2D inside player Rigidbody2D is the physical body of player
 
     // store the movement direction of player
     // use Vector 2 cause 2D game only have 2 direction(X,Y)
@@ -42,6 +44,26 @@ public class PlayerMovement : MonoBehaviour
         float moveY = Input.GetAxisRaw("Vertical");
 
         moveInput = new Vector2(moveX, moveY).normalized;
+
+        //the aiming input logic
+
+        Vector3 mousePos = Input.mousePosition;
+        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(mousePos);
+        Vector2 lookDirection = mouseWorldPos - transform.position;
+        float angle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0, 0, angle);
+
+        // the firing input logic
+
+        if (Input.GetMouseButtonDown(0))
+        {
+            Shoot();
+        }
+    }
+
+    void Shoot()
+    {
+        Instantiate(bulletPrefab, gunPoint.position, transform.rotation);
     }
 
     // the function that control the player movement
