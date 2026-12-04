@@ -1,4 +1,5 @@
 using System.Collections; // Required for IEnumerator and coroutines.
+using Unity.VisualScripting.Antlr3.Runtime.Tree;
 using UnityEngine;
 
 // This script controls a simple 2D enemy that:
@@ -77,54 +78,55 @@ public class EnemyAI : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Stop moving if the player is missing or inactive (for example, after dying).
+        if (player == null || !player.gameObject.activeInHierarchy)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         // If the enemy is currently being knocked back...
         if (knockbackTimer > 0)
         {
             // Reduce the remaining knockback time.
             knockbackTimer -= Time.fixedDeltaTime;
 
-            // Push the enemy in the knockback direction at a fixed speed.
+            // Push the enemy backward.
             rb.linearVelocity = knockbackDir * 5f;
 
             // Skip normal movement and attacking while knocked back.
             return;
         }
 
-        // Only move or attack if the player was found.
-        if (player != null)
+        // Calculate the distance between the enemy and the player.
+        float distanceToPlayer = Vector2.Distance(transform.position, player.position);
+
+        // If the player is far away, move toward the player.
+        if (distanceToPlayer > stopDistance)
         {
-            // Calculate the distance between the enemy and the player.
-            float distanceToPlayer = Vector2.Distance(transform.position, player.position);
+            // Get the direction from the enemy to the player.
+            Vector2 direction = (player.position - transform.position).normalized;
 
-            // If the player is farther than the stop distance, move toward the player.
-            if (distanceToPlayer > stopDistance)
+            // Move toward the player.
+            rb.linearVelocity = direction * moveSpeed;
+
+            // Rotate the enemy to face the player.
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0, 0, angle);
+        }
+        else
+        {
+            // The enemy is close enough, so stop moving.
+            rb.linearVelocity = Vector2.zero;
+
+            // Attack if the cooldown has finished and the player has health.
+            if (Time.time >= nextAttackTime && playerHealth != null)
             {
-                // Get the direction from the enemy to the player.
-                Vector2 direction = (player.position - transform.position).normalized;
+                // Damage the player.
+                playerHealth.TakeDamage(attackDamage);
 
-                // Move toward the player.
-                rb.linearVelocity = direction * moveSpeed;
-
-                // Calculate the angle needed to face the player.
-                float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-
-                // Rotate the enemy to face the player.
-                transform.rotation = Quaternion.Euler(0, 0, angle);
-            }
-            else
-            {
-                // The enemy is close enough, so stop moving.
-                rb.linearVelocity = Vector2.zero;
-
-                // Attack if the cooldown has finished and the player has health.
-                if (Time.time >= nextAttackTime && playerHealth != null)
-                {
-                    // Damage the player.
-                    playerHealth.TakeDamage(attackDamage);
-
-                    // Set when the enemy can attack again.
-                    nextAttackTime = Time.time + attackCooldown;
-                }
+                // Set when the enemy can attack again.
+                nextAttackTime = Time.time + attackCooldown;
             }
         }
     }
