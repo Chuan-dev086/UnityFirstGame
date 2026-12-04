@@ -1,43 +1,49 @@
-/* import the feature of Unity Engine */
+/* This line lets the script use classes from Unity's UnityEngine namespace,
+   such as MonoBehaviour, GameObject, Rigidbody2D, and Transform. */
 using UnityEngine;
 
-// Create a class called PlayerMovement and use base class in Unity called Mono Behaviour
+// This class controls the player's movement, aiming, and shooting.
+// It inherits from MonoBehaviour so it can be attached to a GameObject in Unity.
 public class PlayerMovement : MonoBehaviour
 {
-    // this will show a title in Unity Inspector easy to manage variable
-    /*define the player's movement speed
-public can let other Class or Unity Inspector to visit
-float means decimal data type
-moveSpeed is a variable name
-5f is the default movement speed
-*/
+    // This displays a heading in the Unity Inspector to organize related variables.
+    /* This is the player's movement speed.
+       public means other scripts can access it and it appears in the Inspector.
+       float is a floating-point number type used for numbers with decimals.
+       moveSpeed is the variable name.
+       5f is the starting movement speed. */
     [Header("Movement Setting")]
     public float moveSpeed = 5f;
 
     [Header("Shooting Setting")]
-    public GameObject bulletPrefab; // Reference to the bullet prefab
-    public Transform gunPoint; // use to define the position of bullet generated
+    // This stores the bullet prefab that will be cloned when the player shoots.
+    public GameObject bulletPrefab;
 
-    private Rigidbody2D rb; //store the Rigidbody2D inside player Rigidbody2D is the physical body of player
+    // This marks where the bullet should appear when it is created.
+    public Transform gunPoint;
 
-    // store the movement direction of player
-    // use Vector 2 cause 2D game only have 2 direction(X,Y)
+    // This stores the Rigidbody2D component attached to the player.
+    // The Rigidbody2D is the part of the GameObject controlled by Unity's physics system.
+    private Rigidbody2D rb;
+
+    // This stores the player's input direction.
+    // Vector2 is used because a 2D game uses the X and Y axes.
     private Vector2 moveInput;
 
-    // Get the Rigidbody2D component at current game object and store it inside 'rb' variable
-    // Start() is a Unity lifeCycle method and it will run when game start
+    // Start() is a Unity lifecycle method that runs once before the first frame.
+    // Here, it finds the Rigidbody2D component on this GameObject and stores it in 'rb'.
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
-    /* Read the movement input of player
-    float moveX = Input.GetAxisRaw("Horizontal") will read the horizontal input of player
-    float moveY = Input.GetAxisRaw("Vertical") will read the vertical input of player
-    new Vector2(moveX, moveY) will combine the input of X and Y into 2D direction
-    .normalized is used to Normalize input vector to prevent faster diagonal movement
-    */
+    /* Update() runs once every frame and is a good place to read player input.
 
+       Input.GetAxisRaw("Horizontal") reads left/right input.
+       Input.GetAxisRaw("Vertical") reads up/down input.
+       new Vector2(moveX, moveY) combines both values into one 2D direction.
+       .normalized keeps the direction the same but limits its length to 1,
+       which prevents diagonal movement from being faster than normal movement. */
     void Update()
     {
         float moveX = Input.GetAxisRaw("Horizontal");
@@ -45,32 +51,37 @@ moveSpeed is a variable name
 
         moveInput = new Vector2(moveX, moveY).normalized;
 
-        //the aiming input logic
-
+        // Aiming logic:
+        // Input.mousePosition gives the mouse position on the screen.
+        // ScreenToWorldPoint converts that screen position into a position in the game world.
+        // Subtracting the player's position gives the direction from the player to the mouse.
+        // Atan2 calculates the angle of that direction, and the player rotates to face the mouse.
         Vector3 mousePos = Input.mousePosition;
         Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(mousePos);
         Vector2 lookDirection = mouseWorldPos - transform.position;
         float angle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0, 0, angle);
 
-        // the firing input logic
-
+        // Shooting logic:
+        // GetMouseButtonDown(0) checks whether the left mouse button was pressed this frame.
         if (Input.GetMouseButtonDown(0))
         {
             Shoot();
         }
     }
 
+    // This creates a bullet at the gun point and gives it the player's current rotation.
     void Shoot()
     {
         Instantiate(bulletPrefab, gunPoint.position, transform.rotation);
     }
 
-    // the function that control the player movement
-    /*why don't put inside the Update()?
-        because Update() will run in every frame good for reading input
-        and fixedUpdate() will run at fixed intervels used to handle physical calculating */
-    // inside is the linear velocity of player (movement * speed)
+    // This method controls the player's physics-based movement.
+    /* Movement is applied here instead of Update() because:
+       - Update() runs once per frame and is good for reading input.
+       - FixedUpdate() runs at fixed time intervals and is better for physics calculations
+         involving a Rigidbody2D. */
+    // linearVelocity sets how fast and in what direction the Rigidbody2D moves.
     void FixedUpdate()
     {
         rb.linearVelocity = moveInput * moveSpeed;
