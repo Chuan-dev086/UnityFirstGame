@@ -1,5 +1,4 @@
 using System.Collections; // Required for IEnumerator and coroutines.
-using Unity.VisualScripting.Antlr3.Runtime.Tree;
 using UnityEngine;
 
 // This script controls a simple 2D enemy that:
@@ -29,6 +28,9 @@ public class EnemyAI : MonoBehaviour
 
     // The next time the enemy is allowed to attack.
     private float nextAttackTime = 0f;
+
+    // The coin prefab that will be spawned when this enemy dies.
+    public GameObject coinPrefab;
 
     // A reference to the player's Transform.
     private Transform player;
@@ -173,6 +175,11 @@ public class EnemyAI : MonoBehaviour
     // This method handles the enemy's death.
     void Die()
     {
+        // Spawn a coin at this object's position if a coin prefab is assigned.
+        if (coinPrefab != null)
+        {
+            Instantiate(coinPrefab, transform.position, Quaternion.identity);
+        }
         // Print a message for debugging.
         Debug.Log("Enemy Die!");
 
