@@ -9,18 +9,11 @@ public class CameraShake : MonoBehaviour
     // Other scripts can use CameraShake.Instance to call Shake().
     public static CameraShake Instance;
 
-    // This stores the camera's original local position.
-    // We need it so the camera can return to its normal position after shaking.
-    private Vector3 originalPos;
-
     // Awake() runs once when the script is loaded, before Start().
     void Awake()
     {
         // Save this CameraShake object as the shared instance.
         Instance = this;
-
-        // Remember the camera's starting position.
-        originalPos = transform.localPosition;
     }
 
     // This method starts the shake effect.
@@ -39,6 +32,8 @@ public class CameraShake : MonoBehaviour
         // This keeps track of how much time has passed since the shake started.
         float elapsed = 0.0f;
 
+        Vector3 originalLocalPos = transform.localPosition;
+
         // Keep shaking while the elapsed time is less than the duration.
         while (elapsed < duration)
         {
@@ -52,7 +47,11 @@ public class CameraShake : MonoBehaviour
 
             // Move the camera to a random position around its original location.
             // The Z position stays the same so the camera does not move closer or farther away.
-            transform.localPosition = new Vector3(x, y, originalPos.z);
+            transform.localPosition = new Vector3(
+                originalLocalPos.x + x,
+                originalLocalPos.y + y,
+                originalLocalPos.z
+            );
 
             // Add the time passed since the last frame.
             elapsed += Time.deltaTime;
@@ -62,6 +61,6 @@ public class CameraShake : MonoBehaviour
         }
 
         // After the shake finishes, put the camera back in its original position.
-        transform.localPosition = originalPos;
+        transform.localPosition = originalLocalPos;
     }
 }
