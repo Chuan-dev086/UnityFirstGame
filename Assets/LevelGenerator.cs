@@ -1,25 +1,34 @@
-using System.Collections.Generic;
 using UnityEngine;
 
+// This script generates a simple room with walls and random obstacles.
 public class LevelGenerator : MonoBehaviour
 {
     [Header("Room Settings")]
+    // The wall object used to build the room border.
     public GameObject wallPrefab;
+
+    // The width of the room.
     public int roomWidth = 15;
+
+    // The height of the room.
     public int roomHeight = 10;
 
     [Header("Obstacle Settings")]
+    // The obstacle object to place inside the room.
     public GameObject obstaclePrefab;
+
+    // How many obstacles to spawn.
     public int obstacleCount = 5;
 
     void Start()
     {
+        // Generate the room when the game starts.
         GenerateRoom();
     }
 
     void GenerateRoom()
     {
-        // top & bottom wall
+        // Create the top and bottom walls.
         for (int x = 0; x <= roomWidth; x++)
         {
             Instantiate(
@@ -28,6 +37,7 @@ public class LevelGenerator : MonoBehaviour
                 Quaternion.identity,
                 transform
             );
+
             Instantiate(
                 wallPrefab,
                 new Vector3(x - roomWidth / 2, roomHeight / 2, 0),
@@ -36,7 +46,8 @@ public class LevelGenerator : MonoBehaviour
             );
         }
 
-        // right & left wall
+        // Create the left and right walls.
+        // Starts at y = 1 because the corners are already placed above.
         for (int y = 1; y < roomHeight; y++)
         {
             Instantiate(
@@ -45,6 +56,7 @@ public class LevelGenerator : MonoBehaviour
                 Quaternion.identity,
                 transform
             );
+
             Instantiate(
                 wallPrefab,
                 new Vector3(roomWidth / 2, y - roomHeight / 2, 0),
@@ -53,27 +65,28 @@ public class LevelGenerator : MonoBehaviour
             );
         }
 
-        // obsatcle spawning
+        // Spawn random obstacles inside the room.
         int spawnedCount = 0;
-        int maxAttempts = 100; // prevent ifinite loop , maximum try 100 times
+
+        // Limit the number of attempts so the loop cannot run forever.
+        int maxAttempts = 100;
 
         while (spawnedCount < obstacleCount && maxAttempts > 0)
         {
-            // 核心修改1：使用整数，强制对齐网格
+            // Use integers so obstacles line up with the grid.
             int randomX = Random.Range(-roomWidth / 2 + 2, roomWidth / 2 - 1);
             int randomY = Random.Range(-roomHeight / 2 + 2, roomHeight / 2 - 1);
 
             Vector2 spawnPos = new Vector2(randomX, randomY);
 
-            // 核心修改2：检查与玩家出生点(0,0)的距离
-            // 如果距离太近（比如小于 3），就不在这里生成
+            // Do not spawn obstacles too close to the player's starting point.
             if (Vector2.Distance(spawnPos, Vector2.zero) < 3f)
             {
                 maxAttempts--;
-                continue; // 跳过这次循环，重新随机
+                continue; // Try another random position.
             }
 
-            // 生成障碍物，并把它作为 LevelGenerator 的子物体
+            // Spawn the obstacle as a child of this LevelGenerator object.
             Instantiate(obstaclePrefab, spawnPos, Quaternion.identity, transform);
 
             spawnedCount++;
