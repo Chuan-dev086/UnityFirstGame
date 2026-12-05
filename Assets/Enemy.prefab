@@ -184,3 +184,4 @@ MonoBehaviour:
   stopDistance: 1.5
   attackDamage: 10
   attackCooldown: 1
+  coinPrefab: {fileID: 7489875736949015809, guid: 5e8ab004f2dee654399a041914dbf7c9, type: 3}
