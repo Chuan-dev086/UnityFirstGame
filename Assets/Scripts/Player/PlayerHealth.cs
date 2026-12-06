@@ -47,8 +47,8 @@ public class PlayerHealth : MonoBehaviour
     // "damageAmount" is how much health the player should lose.
     public void TakeDamage(float damageAmount)
     {
-        // Subtract the damage from the player's current health.
-        currentHealth -= damageAmount;
+        // Subtract the damage from the player's current health and clamp to 0.
+        currentHealth = Mathf.Max(0f, currentHealth - damageAmount);
 
         // Check whether a CameraShake object exists.
         // CameraShake.Instance is a shared reference to the CameraShake script.

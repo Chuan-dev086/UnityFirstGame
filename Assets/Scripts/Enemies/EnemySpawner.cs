@@ -64,9 +64,21 @@ public class EnemySpawner : MonoBehaviour
         // Place the enemy at that point, relative to the spawner.
         Vector3 spawnPosition = transform.position + new Vector3(randomPos.x, randomPos.y, 0);
 
-        // Create the enemy with no rotation.
-        Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+        // Create the enemy with no rotation and subscribe to its death event.
+        GameObject enemyObj = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
         enemiesAlive++;
+
+        EnemyAI meleeEnemy = enemyObj.GetComponent<EnemyAI>();
+        if (meleeEnemy != null)
+        {
+            meleeEnemy.OnDied += OnEnemyDied;
+        }
+
+        EnemyRangedAI rangedEnemy = enemyObj.GetComponent<EnemyRangedAI>();
+        if (rangedEnemy != null)
+        {
+            rangedEnemy.OnDied += OnEnemyDied;
+        }
     }
 
     // Called when an enemy dies.

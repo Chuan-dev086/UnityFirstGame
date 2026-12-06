@@ -113,14 +113,13 @@ public class EnemyRangedAI : MonoBehaviour
         spriteRenderer.color = originalColor;
     }
 
+    // Event invoked when this enemy dies so spawners can track remaining enemies without scene lookups.
+    public event System.Action OnDied;
+
     void Die()
     {
-        // Notify spawner and destroy enemy
-        if (FindFirstObjectByType<EnemySpawner>() != null) { }
-
-        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
-        if (spawner != null)
-            spawner.OnEnemyDied();
+        // Notify listeners (e.g., EnemySpawner) that this enemy has died.
+        OnDied?.Invoke();
 
         Destroy(gameObject);
     }

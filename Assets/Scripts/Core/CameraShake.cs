@@ -9,11 +9,18 @@ public class CameraShake : MonoBehaviour
     // Other scripts can use CameraShake.Instance to call Shake().
     public static CameraShake Instance;
 
+    // Tracks the currently running shake coroutine so overlapping shakes don't drift.
+    private Coroutine activeShakeCoroutine;
+
+    // Stores the camera's resting local position before any shake begins.
+    private Vector3 baseLocalPos;
+
     // Awake() runs once when the script is loaded, before Start().
     void Awake()
     {
         // Save this CameraShake object as the shared instance.
         Instance = this;
+        baseLocalPos = transform.localPosition;
     }
 
     // This method starts the shake effect.
@@ -21,8 +28,18 @@ public class CameraShake : MonoBehaviour
     // magnitude controls how strong the shake is.
     public void Shake(float duration, float magnitude)
     {
+        if (activeShakeCoroutine != null)
+        {
+            StopCoroutine(activeShakeCoroutine);
+            transform.localPosition = baseLocalPos;
+        }
+        else
+        {
+            baseLocalPos = transform.localPosition;
+        }
+
         // Start the coroutine that performs the actual shaking.
-        StartCoroutine(ShakeCoroutine(duration, magnitude));
+        activeShakeCoroutine = StartCoroutine(ShakeCoroutine(duration, magnitude));
     }
 
     // A coroutine can pause and continue over multiple frames.
@@ -31,8 +48,6 @@ public class CameraShake : MonoBehaviour
     {
         // This keeps track of how much time has passed since the shake started.
         float elapsed = 0.0f;
-
-        Vector3 originalLocalPos = transform.localPosition;
 
         // Keep shaking while the elapsed time is less than the duration.
         while (elapsed < duration)
@@ -48,9 +63,9 @@ public class CameraShake : MonoBehaviour
             // Move the camera to a random position around its original location.
             // The Z position stays the same so the camera does not move closer or farther away.
             transform.localPosition = new Vector3(
-                originalLocalPos.x + x,
-                originalLocalPos.y + y,
-                originalLocalPos.z
+                baseLocalPos.x + x,
+                baseLocalPos.y + y,
+                baseLocalPos.z
             );
 
             // Add the time passed since the last frame.
@@ -61,6 +76,7 @@ public class CameraShake : MonoBehaviour
         }
 
         // After the shake finishes, put the camera back in its original position.
-        transform.localPosition = originalLocalPos;
+        transform.localPosition = baseLocalPos;
+        activeShakeCoroutine = null;
     }
 }
