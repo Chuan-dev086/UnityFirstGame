@@ -31,20 +31,21 @@ public class Bullet : MonoBehaviour
         if (other.CompareTag("Player"))
             return;
 
-        // If the bullet hits an enemy, try to get the EnemyAI script from that enemy.
+        // Check if the collided object is an enemy
         if (other.CompareTag("Enemy"))
         {
-            EnemyAI enemy = other.GetComponent<EnemyAI>();
-
-            // If the enemy has an EnemyAI script, deal 1 damage to it.
-            if (enemy != null)
+            // Apply damage and knockback if it's a melee enemy
+            EnemyAI meleeEnemy = other.GetComponent<EnemyAI>();
+            if (meleeEnemy != null)
             {
-                // Get the direction the bullet is traveling.
-                // This is used to push the enemy backward when it is hit.
-                Vector2 bulletDirection = transform.right;
+                meleeEnemy.TakeDamage(1, transform.right);
+            }
 
-                // Damage the enemy and pass the bullet direction for knockback.
-                enemy.TakeDamage(1, bulletDirection);
+            // Apply damage and knockback if it's a ranged enemy
+            EnemyRangedAI rangedEnemy = other.GetComponent<EnemyRangedAI>();
+            if (rangedEnemy != null)
+            {
+                rangedEnemy.TakeDamage(1, transform.right);
             }
         }
 
