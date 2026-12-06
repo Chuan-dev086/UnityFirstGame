@@ -172,16 +172,26 @@ public class EnemyAI : MonoBehaviour
         spriteRenderer.color = originalColor;
     }
 
-    // This method handles the enemy's death.
+    // Handles what happens when the enemy dies.
     void Die()
     {
-        // Spawn a coin at this object's position if a coin prefab is assigned.
+        // Drop a coin at the enemy's position if a coin prefab is assigned.
         if (coinPrefab != null)
         {
             Instantiate(coinPrefab, transform.position, Quaternion.identity);
         }
-        // Print a message for debugging.
+
+        // Print a debug message.
         Debug.Log("Enemy Die!");
+
+        // Find the spawner so it can update the remaining enemy count.
+        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
+
+        if (spawner != null)
+        {
+            // Tell the spawner that one enemy has died.
+            spawner.OnEnemyDied();
+        }
 
         // Remove the enemy from the scene.
         Destroy(gameObject);

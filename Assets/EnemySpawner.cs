@@ -14,24 +14,42 @@ public class EnemySpawner : MonoBehaviour
     // How far from the spawner enemies can appear.
     public float spawnRadius = 6f;
 
+    [Header("Level Loop Settings")]
+    public int enemiesToSpawn = 5; // Number of enemies to spawn in this room.
+
+    public GameObject portalPrefab; // Portal that appears after the room is cleared.
+
+    private int enemiesAlive = 0; // Tracks how many enemies are still alive.
+
+    // The portal should not appear until this becomes false.
+    // True while enemies are still being spawned.
+    private bool isSpawning = true;
+
     void Start()
     {
         // Start the repeating spawn loop.
         StartCoroutine(SpawnRoutine());
     }
 
-    // This coroutine spawns enemies forever with a delay between each one.
+    // Spawns all enemies one by one, with a delay between each spawn.
     IEnumerator SpawnRoutine()
     {
-        while (true)
+        // Spawn enemies until the required amount is reached.
+        for (int i = 0; i < enemiesToSpawn; i++)
         {
-            Debug.Log("Spawner spawning");
             // Spawn one enemy.
             SpawnEnemy();
 
             // Wait before spawning the next enemy.
             yield return new WaitForSeconds(spawnInterval);
         }
+
+        // All enemies have now been spawned.
+        isSpawning = false;
+
+        // Check if the room is already cleared.
+        // This handles the case where all enemies die before spawning finishes.
+        CheckRoomCleared();
     }
 
     void SpawnEnemy()
@@ -48,6 +66,36 @@ public class EnemySpawner : MonoBehaviour
 
         // Create the enemy with no rotation.
         Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+        enemiesAlive++;
+    }
+
+    // Called when an enemy dies.
+    public void OnEnemyDied()
+    {
+        // Reduce the number of enemies still alive.
+        enemiesAlive--;
+
+        // Check whether all enemies are now defeated.
+        CheckRoomCleared();
+    }
+
+    // Spawns the portal when the room is cleared.
+    void CheckRoomCleared()
+    {
+        // Only spawn the portal if:
+        // - enemies have finished spawning
+        // - no enemies are left alive
+        // - a portal prefab is assigned
+        if (!isSpawning && enemiesAlive <= 0 && portalPrefab != null)
+        {
+            Debug.Log("Room cleared! Spawning portal.");
+
+            // Spawn the portal at the center of the room.
+            Instantiate(portalPrefab, Vector3.zero, Quaternion.identity);
+
+            // Clear the reference so the portal cannot spawn more than once.
+            portalPrefab = null;
+        }
     }
 
     // Draws the spawn radius in the Scene view when this object is selected.
