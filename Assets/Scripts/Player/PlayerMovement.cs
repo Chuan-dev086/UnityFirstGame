@@ -30,11 +30,19 @@ public class PlayerMovement : MonoBehaviour
     // Vector2 is used because a 2D game uses the X and Y axes.
     private Vector2 moveInput;
 
+    // Cached reference to the main camera for mouse aiming.
+    private Camera mainCamera;
+
     // Start() is a Unity lifecycle method that runs once before the first frame.
     // Here, it finds the Rigidbody2D component on this GameObject and stores it in 'rb'.
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        mainCamera = Camera.main;
+        if (mainCamera == null)
+        {
+            Debug.LogWarning("PlayerMovement: Main Camera not found. Aiming will be disabled.");
+        }
     }
 
     /* Update() runs once every frame and is a good place to read player input.
@@ -56,11 +64,14 @@ public class PlayerMovement : MonoBehaviour
         // ScreenToWorldPoint converts that screen position into a position in the game world.
         // Subtracting the player's position gives the direction from the player to the mouse.
         // Atan2 calculates the angle of that direction, and the player rotates to face the mouse.
-        Vector3 mousePos = Input.mousePosition;
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(mousePos);
-        Vector2 lookDirection = mouseWorldPos - transform.position;
-        float angle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0, 0, angle);
+        if (mainCamera != null)
+        {
+            Vector3 mousePos = Input.mousePosition;
+            Vector3 mouseWorldPos = mainCamera.ScreenToWorldPoint(mousePos);
+            Vector2 lookDirection = mouseWorldPos - transform.position;
+            float angle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0, 0, angle);
+        }
 
         // Shooting logic:
         // GetMouseButtonDown(0) checks whether the left mouse button was pressed this frame.

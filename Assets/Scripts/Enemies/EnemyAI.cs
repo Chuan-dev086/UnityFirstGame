@@ -9,7 +9,7 @@ using UnityEngine;
 // 5. Dies when its health reaches zero
 public class EnemyAI : MonoBehaviour
 {
-    [Header("Emeny Setting")]
+    [Header("Enemy Settings")]
     // How fast the enemy moves toward the player.
     public float moveSpeed = 2.5f;
 
@@ -46,6 +46,19 @@ public class EnemyAI : MonoBehaviour
 
     // The enemy's normal color, saved so it can be restored after flashing.
     private Color originalColor;
+
+    [Header("Hit Feedback Settings")]
+    // Speed applied when knocked back by a bullet.
+    public float knockbackForce = 5f;
+
+    // How long the knockback lasts in seconds.
+    public float knockbackDuration = 0.15f;
+
+    // How long the red hit flash lasts in seconds.
+    public float flashDuration = 0.1f;
+
+    // Event invoked when this enemy dies so spawners can track remaining enemies without scene lookups.
+    public event System.Action OnDied;
 
     // How much longer the enemy should be knocked back.
     // When this is greater than 0, normal movement is temporarily disabled.
@@ -94,7 +107,7 @@ public class EnemyAI : MonoBehaviour
             knockbackTimer -= Time.fixedDeltaTime;
 
             // Push the enemy backward.
-            rb.linearVelocity = knockbackDir * 5f;
+            rb.linearVelocity = knockbackDir * knockbackForce;
 
             // Skip normal movement and attacking while knocked back.
             return;
@@ -143,8 +156,8 @@ public class EnemyAI : MonoBehaviour
         // Save the direction the enemy should be pushed.
         knockbackDir = hitDirection;
 
-        // Start a short knockback effect that lasts 0.15 seconds.
-        knockbackTimer = 0.15f;
+        // Start a short knockback effect.
+        knockbackTimer = knockbackDuration;
 
         // Start the red flash effect.
         StartCoroutine(FlashRed());
@@ -165,8 +178,8 @@ public class EnemyAI : MonoBehaviour
         // Change the enemy's color to red.
         spriteRenderer.color = Color.red;
 
-        // Wait for 0.1 seconds.
-        yield return new WaitForSeconds(0.1f);
+        // Wait for flashDuration seconds.
+        yield return new WaitForSeconds(flashDuration);
 
         // Restore the enemy's original color.
         spriteRenderer.color = originalColor;
@@ -184,14 +197,8 @@ public class EnemyAI : MonoBehaviour
         // Print a debug message.
         Debug.Log("Enemy Die!");
 
-        // Find the spawner so it can update the remaining enemy count.
-        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
-
-        if (spawner != null)
-        {
-            // Tell the spawner that one enemy has died.
-            spawner.OnEnemyDied();
-        }
+        // Notify listeners (e.g., EnemySpawner) that this enemy has died.
+        OnDied?.Invoke();
 
         // Remove the enemy from the scene.
         Destroy(gameObject);
