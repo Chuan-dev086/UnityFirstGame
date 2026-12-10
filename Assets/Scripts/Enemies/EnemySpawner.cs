@@ -47,6 +47,10 @@ public class EnemySpawner : MonoBehaviour
         // Spawn enemies until the required amount is reached.
         for (int i = 0; i < enemiesToSpawn; i++)
         {
+            // Stop spawning once the player has died.
+            if (RunState.IsGameOver)
+                yield break;
+
             // Spawn one enemy.
             SpawnEnemy();
 

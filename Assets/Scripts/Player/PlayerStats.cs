@@ -10,10 +10,19 @@ public class PlayerStats : MonoBehaviour
     // The TextMeshPro text that displays the coin count.
     public TextMeshProUGUI coinText;
 
+    // Optional TextMeshPro text that displays the current floor.
+    public TextMeshProUGUI floorText;
+
     void Start()
     {
+        // Restore coins carried over from the previous floor.
+        currentCoins = RunState.Coins;
+
         // Show the starting coin amount on the UI.
         UpdateCoinUI();
+
+        if (floorText != null)
+            floorText.text = "Floor: " + RunState.Floor;
     }
 
     // Add coins to the player's total.
@@ -21,6 +30,7 @@ public class PlayerStats : MonoBehaviour
     {
         // Increase the coin count.
         currentCoins += amount;
+        RunState.Coins = currentCoins;
 
         // Update the UI so it shows the new total.
         UpdateCoinUI();

@@ -15,6 +15,9 @@ public class Portal : MonoBehaviour
         {
             Debug.Log("Next Level!");
 
+            // Count the new floor; coins and health carry over through RunState.
+            RunState.Floor++;
+
             // Reload the current scene to start the next level.
             // In this project, reloading the scene acts as the level loop.
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

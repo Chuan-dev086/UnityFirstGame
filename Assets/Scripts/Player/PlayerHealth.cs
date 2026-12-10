@@ -1,5 +1,6 @@
 using TMPro; // Required for using TextMeshPro component
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI; // Required for using the Slider component.
 
 // This script keeps track of the player's health.
@@ -23,11 +24,14 @@ public class PlayerHealth : MonoBehaviour
     // Example: "100/100"
     public TextMeshProUGUI healthText;
 
+    // Game Over panel (hidden at start) shown when the player dies.
+    public GameObject gameOverPanel;
+
     // Start() runs once before the first frame update.
     void Start()
     {
-        // At the beginning, the player has full health.
-        currentHealth = maxHealth;
+        // Carry health over from the previous floor, or start full on a new run.
+        currentHealth = RunState.Health > 0f ? RunState.Health : maxHealth;
 
         // Only update the health bar if one has been assigned in the Inspector.
         if (healthBar != null)
@@ -49,6 +53,7 @@ public class PlayerHealth : MonoBehaviour
     {
         // Subtract the damage from the player's current health and clamp to 0.
         currentHealth = Mathf.Max(0f, currentHealth - damageAmount);
+        RunState.Health = currentHealth;
 
         // Check whether a CameraShake object exists.
         // CameraShake.Instance is a shared reference to the CameraShake script.
@@ -107,5 +112,17 @@ public class PlayerHealth : MonoBehaviour
         // Hide and disable the player GameObject.
         // This also stops its scripts and collisions from running.
         gameObject.SetActive(false);
+
+        RunState.IsGameOver = true;
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+    }
+
+    // Hook this to the Restart button's OnClick. Resets the run and reloads the scene.
+    public void Restart()
+    {
+        RunState.Reset();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
