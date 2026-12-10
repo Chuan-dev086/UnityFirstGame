@@ -185,3 +185,6 @@ MonoBehaviour:
   attackDamage: 10
   attackCooldown: 1
   coinPrefab: {fileID: 7489875736949015809, guid: 5e8ab004f2dee654399a041914dbf7c9, type: 3}
+  knockbackForce: 5
+  knockbackDuration: 0.15
+  flashDuration: 0.1

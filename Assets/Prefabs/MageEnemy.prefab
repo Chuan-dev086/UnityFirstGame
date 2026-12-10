@@ -185,3 +185,4 @@ MonoBehaviour:
   retreatDistance: 3
   bulletPrefab: {fileID: 860571124126185983, guid: d923f401c1f1ebf4593c37a5d54de52e, type: 3}
   fireRate: 2
+  coinPrefab: {fileID: 7489875736949015809, guid: 5e8ab004f2dee654399a041914dbf7c9, type: 3}

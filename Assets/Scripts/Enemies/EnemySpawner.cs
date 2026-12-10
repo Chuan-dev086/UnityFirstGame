@@ -14,6 +14,16 @@ public class EnemySpawner : MonoBehaviour
     // How far from the spawner enemies can appear.
     public float spawnRadius = 6f;
 
+    // World-space safe inner area of the room (current 15x10 room) where enemies may spawn.
+    [SerializeField] private Vector2 spawnBoundsMin = new Vector2(-6f, -3.5f);
+    [SerializeField] private Vector2 spawnBoundsMax = new Vector2(6f, 3.5f);
+
+    // Radius checked around a candidate point; must be clear of walls/obstacles.
+    [SerializeField] private float spawnCheckRadius = 0.6f;
+
+    // Layers that block spawning (walls and obstacles).
+    [SerializeField] private LayerMask obstacleLayer;
+
     [Header("Level Loop Settings")]
     public int enemiesToSpawn = 5; // Number of enemies to spawn in this room.
 
@@ -58,11 +68,8 @@ public class EnemySpawner : MonoBehaviour
         if (enemyPrefab == null)
             return;
 
-        // Pick a random point inside a circle.
-        Vector2 randomPos = Random.insideUnitCircle * spawnRadius;
-
-        // Place the enemy at that point, relative to the spawner.
-        Vector3 spawnPosition = transform.position + new Vector3(randomPos.x, randomPos.y, 0);
+        // Pick a random free point inside the room's safe area.
+        Vector3 spawnPosition = GetValidSpawnPosition();
 
         // Create the enemy with no rotation and subscribe to its death event.
         GameObject enemyObj = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
@@ -79,6 +86,25 @@ public class EnemySpawner : MonoBehaviour
         {
             rangedEnemy.OnDied += OnEnemyDied;
         }
+    }
+
+    // Samples random points in the safe bounds and returns the first one not overlapping walls/obstacles.
+    // Falls back to the room center, which LevelGenerator keeps free of obstacles (3-unit radius).
+    Vector2 GetValidSpawnPosition()
+    {
+        const int maxAttempts = 15;
+        for (int i = 0; i < maxAttempts; i++)
+        {
+            Vector2 candidatePos = new Vector2(
+                Random.Range(spawnBoundsMin.x, spawnBoundsMax.x),
+                Random.Range(spawnBoundsMin.y, spawnBoundsMax.y)
+            );
+
+            if (Physics2D.OverlapCircle(candidatePos, spawnCheckRadius, obstacleLayer) == null)
+                return candidatePos;
+        }
+
+        return Vector2.zero;
     }
 
     // Called when an enemy dies.

@@ -19,8 +19,13 @@ public class EnemyRangedAI : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Color originalColor;
 
+    public GameObject coinPrefab;
+
     private float knockbackTimer = 0f;
     private Vector2 knockbackDir;
+
+    // Prevents Die() and OnDied from running more than once when hit multiple times in one frame.
+    private bool isDead = false;
 
     void Start()
     {
@@ -37,7 +42,8 @@ public class EnemyRangedAI : MonoBehaviour
 
     void Update()
     {
-        if (player == null)
+        // Stop aiming and shooting once dead or when the player is missing/inactive (PlayerHealth uses SetActive(false)).
+        if (isDead || player == null || !player.gameObject.activeInHierarchy)
             return;
 
         // Rotate to face the player
@@ -55,8 +61,12 @@ public class EnemyRangedAI : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (player == null)
+        // Stop moving when the player is missing or inactive, same as EnemyAI.
+        if (player == null || !player.gameObject.activeInHierarchy)
+        {
+            rb.linearVelocity = Vector2.zero;
             return;
+        }
 
         // Apply knockback override if stunned
         if (knockbackTimer > 0)
@@ -95,6 +105,9 @@ public class EnemyRangedAI : MonoBehaviour
 
     public void TakeDamage(float damage, Vector2 hitDirection)
     {
+        if (isDead)
+            return;
+
         // Reduce health, trigger knockback and hit flash
         health -= damage;
         knockbackDir = hitDirection;
@@ -118,8 +131,17 @@ public class EnemyRangedAI : MonoBehaviour
 
     void Die()
     {
+        if (isDead)
+            return;
+        isDead = true;
+
         // Notify listeners (e.g., EnemySpawner) that this enemy has died.
         OnDied?.Invoke();
+
+        if (coinPrefab != null)
+        {
+            Instantiate(coinPrefab, transform.position, Quaternion.identity);
+        }
 
         Destroy(gameObject);
     }

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1625401038617689091}
   - component: {fileID: 6066092001794098395}
   - component: {fileID: 6847482732535423235}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Obstacle
   m_TagString: Wall
   m_Icon: {fileID: 0}

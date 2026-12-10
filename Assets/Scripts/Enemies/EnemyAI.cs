@@ -67,6 +67,9 @@ public class EnemyAI : MonoBehaviour
     // The direction the enemy is pushed when it gets hit.
     private Vector2 knockbackDir;
 
+    // Prevents Die() and OnDied from running more than once when hit multiple times in one frame.
+    private bool isDead = false;
+
     void Start()
     {
         // Get the Rigidbody2D component attached to this enemy.
@@ -150,6 +153,9 @@ public class EnemyAI : MonoBehaviour
     // hitDirection is the direction the bullet was traveling.
     public void TakeDamage(float damage, Vector2 hitDirection)
     {
+        if (isDead)
+            return;
+
         // Reduce the enemy's health.
         health -= damage;
 
@@ -188,6 +194,10 @@ public class EnemyAI : MonoBehaviour
     // Handles what happens when the enemy dies.
     void Die()
     {
+        if (isDead)
+            return;
+        isDead = true;
+
         // Drop a coin at the enemy's position if a coin prefab is assigned.
         if (coinPrefab != null)
         {

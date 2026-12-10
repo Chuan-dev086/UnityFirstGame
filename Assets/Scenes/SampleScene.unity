@@ -1120,6 +1120,12 @@ MonoBehaviour:
   enemyPrefab: {fileID: 223216724978096389, guid: c2f6aed19af346941943eb6d3f8f5e98, type: 3}
   spawnInterval: 3
   spawnRadius: 5
+  spawnBoundsMin: {x: -6, y: -3.5}
+  spawnBoundsMax: {x: 6, y: 3.5}
+  spawnCheckRadius: 0.6
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 512
   enemiesToSpawn: 5
   portalPrefab: {fileID: 8724405648980075827, guid: b4079cd6959e01e499113407c2853d99, type: 3}
 --- !u!4 &1453546207

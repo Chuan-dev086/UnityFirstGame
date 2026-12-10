@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3195124206055980948}
   - component: {fileID: 6602690912047078967}
   - component: {fileID: 8097935448475058085}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: WallPrefab
   m_TagString: Wall
   m_Icon: {fileID: 0}
