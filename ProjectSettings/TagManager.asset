@@ -18,8 +18,8 @@ TagManager:
   - Enemy
   - Wall
   - Obstacle
-  - 
-  - 
+  - Pickup
+  - Projectile
   - 
   - 
   - 

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6410389681343387299}
   - component: {fileID: 8912040744659639784}
   - component: {fileID: 3718236490340201725}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Portal
   m_TagString: Untagged
   m_Icon: {fileID: 0}

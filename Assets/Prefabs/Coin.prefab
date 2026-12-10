@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8771228325072792139}
   - component: {fileID: 2919981398893179102}
   - component: {fileID: 4289252858183963958}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Coin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
