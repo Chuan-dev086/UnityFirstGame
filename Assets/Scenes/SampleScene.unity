@@ -1117,7 +1117,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fca0c872383bcd343bef8d26d645c795, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  enemyPrefab: {fileID: 223216724978096389, guid: c2f6aed19af346941943eb6d3f8f5e98, type: 3}
+  enemyPrefabs:
+  - {fileID: 2114987516185580893, guid: ac7fb48994992b145895d1ece13e7f99, type: 3}
+  - {fileID: 223216724978096389, guid: c2f6aed19af346941943eb6d3f8f5e98, type: 3}
   spawnInterval: 3
   spawnRadius: 5
   spawnBoundsMin: {x: -6, y: -3.5}

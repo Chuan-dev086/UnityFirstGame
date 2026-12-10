@@ -5,8 +5,8 @@ using UnityEngine;
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Spawn Settings")]
-    // The enemy object that will be spawned.
-    public GameObject enemyPrefab;
+    // Enemy prefabs to pick from at random (e.g. melee Enemy and MageEnemy).
+    [SerializeField] private GameObject[] enemyPrefabs;
 
     // How many seconds to wait between each spawn.
     public float spawnInterval = 2f;
@@ -64,7 +64,12 @@ public class EnemySpawner : MonoBehaviour
 
     void SpawnEnemy()
     {
-        // Stop if no enemy prefab was assigned.
+        // Stop if no enemy prefabs were assigned.
+        if (enemyPrefabs == null || enemyPrefabs.Length == 0)
+            return;
+
+        // Pick a random enemy type; skip empty array slots.
+        GameObject enemyPrefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
         if (enemyPrefab == null)
             return;
 
