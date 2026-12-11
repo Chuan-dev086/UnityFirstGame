@@ -14,12 +14,12 @@ public class EnemySpawner : MonoBehaviour
     // How far from the spawner enemies can appear.
     public float spawnRadius = 6f;
 
-    // World-space safe inner area of the room (current 15x10 room) where enemies may spawn.
-    [SerializeField] private Vector2 spawnBoundsMin = new Vector2(-6f, -3.5f);
-    [SerializeField] private Vector2 spawnBoundsMax = new Vector2(6f, 3.5f);
-
     // Radius checked around a candidate point; must be clear of walls/obstacles.
     [SerializeField] private float spawnCheckRadius = 0.6f;
+
+    // The room's spawn area comes from here.
+    private LevelGenerator levelGenerator;
+    private Transform player;
 
     // Layers that block spawning (walls and obstacles).
     [SerializeField] private LayerMask obstacleLayer;
@@ -37,6 +37,12 @@ public class EnemySpawner : MonoBehaviour
 
     void Start()
     {
+        levelGenerator = FindFirstObjectByType<LevelGenerator>();
+
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj != null)
+            player = playerObj.transform;
+
         // Start the repeating spawn loop.
         StartCoroutine(SpawnRoutine());
     }
@@ -77,8 +83,9 @@ public class EnemySpawner : MonoBehaviour
         if (enemyPrefab == null)
             return;
 
-        // Pick a random free point inside the room's safe area.
-        Vector3 spawnPosition = GetValidSpawnPosition();
+        // Pick a random free point inside the room. If none is found, skip this spawn.
+        if (!GetValidSpawnPosition(out Vector2 spawnPosition))
+            return;
 
         // Create the enemy with no rotation and subscribe to its death event.
         GameObject enemyObj = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
@@ -97,23 +104,39 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    // Samples random points in the safe bounds and returns the first one not overlapping walls/obstacles.
-    // Falls back to the room center, which LevelGenerator keeps free of obstacles (3-unit radius).
-    Vector2 GetValidSpawnPosition()
+    // Samples random points inside the room and returns the first one that is
+    // clear of walls/obstacles and not too close to the player.
+    // Returns false if every attempt fails (never falls back to the room center).
+    bool GetValidSpawnPosition(out Vector2 position)
     {
+        position = Vector2.zero;
+        if (levelGenerator == null)
+            return false;
+
+        // Keep the enemy's whole check circle inside the floor area.
+        Vector2 min = levelGenerator.InnerMin + Vector2.one * spawnCheckRadius;
+        Vector2 max = levelGenerator.InnerMax - Vector2.one * spawnCheckRadius;
+
         const int maxAttempts = 15;
         for (int i = 0; i < maxAttempts; i++)
         {
             Vector2 candidatePos = new Vector2(
-                Random.Range(spawnBoundsMin.x, spawnBoundsMax.x),
-                Random.Range(spawnBoundsMin.y, spawnBoundsMax.y)
+                Random.Range(min.x, max.x),
+                Random.Range(min.y, max.y)
             );
 
-            if (Physics2D.OverlapCircle(candidatePos, spawnCheckRadius, obstacleLayer) == null)
-                return candidatePos;
+            if (player != null
+                && Vector2.Distance(candidatePos, player.position) < 3f)
+                continue;
+
+            if (Physics2D.OverlapCircle(candidatePos, spawnCheckRadius, obstacleLayer) != null)
+                continue;
+
+            position = candidatePos;
+            return true;
         }
 
-        return Vector2.zero;
+        return false;
     }
 
     // Called when an enemy dies.

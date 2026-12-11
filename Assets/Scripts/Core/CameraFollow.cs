@@ -14,11 +14,8 @@ public class CameraFollow : MonoBehaviour
     // Turn this on to stop the camera from showing outside the map.
     public bool useBounds = true;
 
-    // Bottom-left limit of the map.
-    public Vector2 minBounds;
-
-    // Top-right limit of the map.
-    public Vector2 maxBounds;
+    // The room limits come from here.
+    private LevelGenerator levelGenerator;
 
     // Reference to the camera component.
     private Camera cam;
@@ -27,6 +24,17 @@ public class CameraFollow : MonoBehaviour
     {
         // Find the Camera component in this object or its children.
         cam = GetComponentInChildren<Camera>();
+
+        levelGenerator = FindFirstObjectByType<LevelGenerator>();
+    }
+
+    // Clamps one axis. If the room is smaller than the view on this axis,
+    // the camera stays centered on the room (plain Mathf.Clamp breaks when min > max).
+    static float ClampAxis(float value, float min, float max, float halfView)
+    {
+        if (max - min <= halfView * 2f)
+            return (min + max) * 0.5f;
+        return Mathf.Clamp(value, min + halfView, max - halfView);
     }
 
     // LateUpdate runs after normal Update, which is good for camera following.
@@ -40,7 +48,7 @@ public class CameraFollow : MonoBehaviour
         Vector3 targetPos = target.position + offset;
 
         // Apply boundary limits if enabled and a camera exists.
-        if (useBounds && cam != null)
+        if (useBounds && cam != null && levelGenerator != null)
         {
             // Half the visible height of an orthographic camera.
             float camHalfHeight = cam.orthographicSize;
@@ -48,19 +56,9 @@ public class CameraFollow : MonoBehaviour
             // Half the visible width, based on the screen aspect ratio.
             float camHalfWidth = camHalfHeight * cam.aspect;
 
-            // Keep the camera's X position inside the map.
-            float clampedX = Mathf.Clamp(
-                targetPos.x,
-                minBounds.x + camHalfWidth,
-                maxBounds.x - camHalfWidth
-            );
-
-            // Keep the camera's Y position inside the map.
-            float clampedY = Mathf.Clamp(
-                targetPos.y,
-                minBounds.y + camHalfHeight,
-                maxBounds.y - camHalfHeight
-            );
+            // Keep the camera inside the room, walls included.
+            float clampedX = ClampAxis(targetPos.x, levelGenerator.OuterMin.x, levelGenerator.OuterMax.x, camHalfWidth);
+            float clampedY = ClampAxis(targetPos.y, levelGenerator.OuterMin.y, levelGenerator.OuterMax.y, camHalfHeight);
 
             // Use the clamped X and Y values while keeping the original Z offset.
             targetPos = new Vector3(clampedX, clampedY, offset.z);
